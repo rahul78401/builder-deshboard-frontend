@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AddressBox — Builder Intelligence Platform</title>
+<link rel="stylesheet" href="styles.css"/>
+<style>
+/* ============================================================
+   PRINT / PDF overrides — expand the fixed-height SPA shell so
+   the full current page flows onto paper instead of scrolling.
+   ============================================================ */
+@page { size: landscape; margin: 0.5cm; }
+
+html, body { height: auto !important; overflow: visible !important; }
+
+/* let the app shell grow to content height instead of 100vh + clipping */
+#root { height: auto !important; }
+.app { height: auto !important; min-height: 0 !important; overflow: visible !important; align-items: stretch; }
+.main { min-width: 0 !important; }
+.page { overflow: visible !important; height: auto !important; flex: none !important; }
+.sidebar { min-height: 100%; }
+.sb-scroll { overflow: visible !important; }
+
+/* hide things that don't belong in a static export */
+#tweaks-root { display: none !important; }
+.topbar .search, .top-spacer { }
+::-webkit-scrollbar { width: 0 !important; height: 0 !important; }
+
+@media print {
+  /* force brand colors / backgrounds to render */
+  *, *::before, *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  /* freeze every animation/transition at its END state (don't revert fade-ins) */
+  *, *::before, *::after {
+    animation-delay: -99s !important;
+    animation-duration: .001s !important;
+    animation-iteration-count: 1 !important;
+    animation-fill-mode: both !important;
+    animation-play-state: running !important;
+    transition-duration: 0s !important;
+  }
+
+  html, body { background: #ffffff !important; }
+
+  /* keep the sticky topbar from floating over content on later pages */
+  .topbar { position: static !important; backdrop-filter: none !important; background: #fff !important; }
+
+  /* avoid slicing cards, KPIs, table rows and chart panels across pages */
+  .card, .kpi, .pkpi, .qa-card, .pcard, .itab, .widget, .ai-panel,
+  .phero, .ihero, .insight, .mmetric, .ms-card, .info-banner, .valueprop,
+  tr, .fcard, .float-card, .modal {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* hide interactive-only chrome that adds no value on paper */
+  .modal-overlay, .drawer-overlay, .proj-pop, .notif-pop, .status-menu,
+  .pcard-menu, .menu-backdrop { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="tweaks-root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script src="data.js"></script>
+<script src="image-slot.js"></script>
+<script type="text/babel" src="icons.jsx"></script>
+<script type="text/babel" src="charts.jsx"></script>
+<script type="text/babel" src="ui.jsx"></script>
+<script type="text/babel" src="shell.jsx"></script>
+<script type="text/babel" src="page-dashboard-1.jsx"></script>
+<script type="text/babel" src="page-dashboard-2.jsx"></script>
+<script type="text/babel" src="page-leads-1.jsx"></script>
+<script type="text/babel" src="page-leads-modal.jsx"></script>
+<script type="text/babel" src="page-leads-2.jsx"></script>
+<script type="text/babel" src="page-inventory.jsx"></script>
+<script type="text/babel" src="page-more-1.jsx"></script>
+<script type="text/babel" src="page-more-2.jsx"></script>
+<script type="text/babel" src="page-tenders.jsx"></script>
+<script type="text/babel" src="page-inquiries-drawer.jsx"></script>
+<script type="text/babel" src="page-inquiries.jsx"></script>
+<script type="text/babel" src="app.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="tweaks.jsx"></script>
+
+<!-- auto-print: runs as a babel script so it transpiles AFTER the app scripts above -->
+<script type="text/babel">
+(function(){
+  function ready(){
+    // wait for fonts + charts to settle, then open the print dialog
+    var fonts = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+    fonts.then(function(){
+      setTimeout(function(){ window.print(); }, 900);
+    });
+  }
+  if (document.readyState === 'complete') ready();
+  else window.addEventListener('load', ready);
+})();
+</script>
+</body>
+</html>
